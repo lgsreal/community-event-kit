@@ -1,0 +1,23 @@
+# Build output
+target/
+*.class
+
+# Generated assets and runtime state
+output/
+data/
+
+# Secrets and local configuration
+.env
+*.env.local
+application-local.properties
+src/main/resources/application-local.properties
+
+# Playwright browser cache
+.cache/ms-playwright/
+ms-playwright/
+
+# Editors
+.idea/
+.vscode/
+*.iml
+.DS_Store
