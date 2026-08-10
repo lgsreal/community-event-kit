@@ -104,8 +104,9 @@ CEK_ADMIN_USERNAME=admin CEK_ADMIN_PASSWORD="$(openssl rand -base64 18)" \
 `community-event serve` starts the admin UI instead of generating; every other command exits when
 it is done.
 
-Banners are rendered with a headless browser when one is available and with a Java2D renderer
-otherwise; force either with `cek.renderer=playwright|java2d`.
+Banners are drawn with the built-in Java2D renderer, which needs nothing installed and is
+byte-for-byte deterministic. Set `cek.renderer=playwright` to use a headless browser instead; it
+falls back to Java2D when no browser can be launched.
 
 ## certificates
 

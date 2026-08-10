@@ -7,9 +7,10 @@ import java.util.List;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
- * Chooses the renderer to draw with. The browser-based renderer produces the
- * richer output; the Java2D one always works, so a machine without a browser
- * still gets deterministic banners.
+ * Chooses the renderer to draw with. The Java2D one is the default because it
+ * needs nothing installed and is byte-for-byte deterministic; the browser-based
+ * renderer is opt-in with {@code cek.renderer=playwright} and falls back when
+ * no browser can be launched.
  */
 @ApplicationScoped
 public class RendererSelector {
@@ -26,11 +27,9 @@ public class RendererSelector {
     }
 
     public Renderer active() {
-        return switch (configured) {
-            case QutePlaywrightRenderer.ID -> playwright;
-            case Java2DRenderer.ID -> java2d;
-            default -> playwright.isAvailable() ? playwright : java2d;
-        };
+        return QutePlaywrightRenderer.ID.equals(configured) && playwright.isAvailable()
+                ? playwright
+                : java2d;
     }
 
     public List<Renderer> all() {

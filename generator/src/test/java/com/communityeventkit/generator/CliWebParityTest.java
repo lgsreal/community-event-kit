@@ -81,6 +81,15 @@ class CliWebParityTest {
     }
 
     @Test
+    void submittingTheFormWithNoFileFallsBackToTheConfiguredEvent() {
+        given().auth().form("admin", "test-admin-password", TestAuth.FORM)
+                .multiPart("locale", "en")
+                .multiPart("group", "qr")
+                .when().post("/admin/generate")
+                .then().statusCode(200).contentType(ContentType.HTML);
+    }
+
+    @Test
     void webRejectsUnknownGenerators() {
         given().auth().form("admin", "test-admin-password", TestAuth.FORM)
                 .multiPart("locale", "pt-BR")

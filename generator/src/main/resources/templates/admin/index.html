@@ -18,22 +18,23 @@
 
     <label>{page.msg.get('generator.theme')}
       <select name="theme">
-        <option value="minimal">minimal</option>
-        <option value="dark">dark</option>
+        {#for theme in page.themes}
+        <option value="{theme}"{#if page.theme == theme} selected{/if}>{theme}</option>
+        {/for}
       </select>
     </label>
 
     <label>{page.msg.get('generator.locale')}
       <select name="locale">
-        <option value="pt-BR" selected?={page.locale == 'pt-BR'}>pt-BR</option>
-        <option value="en" selected?={page.locale == 'en'}>en</option>
+        <option value="pt-BR"{#if page.locale == 'pt-BR'} selected{/if}>pt-BR</option>
+        <option value="en"{#if page.locale == 'en'} selected{/if}>en</option>
       </select>
     </label>
 
     <label>{page.msg.get('generator.provider')}
       <select name="provider">
         {#for provider in page.providers}
-        <option value="{provider}">{provider}</option>
+        <option value="{provider}"{#if page.provider == provider} selected{/if}>{provider}</option>
         {/for}
       </select>
     </label>
@@ -41,9 +42,9 @@
     <fieldset>
       <legend>{page.msg.get('generator.outputs')}</legend>
       {#for group in page.groups}
-      <label class="inline"><input type="checkbox" name="group" value="{group}"> {group}</label>
+      <label class="inline"><input type="checkbox" name="group" value="{group}"{#if page.selectedGroups.contains(group)} checked{/if}> {group}</label>
       {/for}
-      <p class="hint">Leave all unchecked to generate the default set, exactly like <code>community-event generate</code>.</p>
+      <p class="hint">{page.msg.get('generator.defaultHint')}</p>
     </fieldset>
 
     <button type="submit">{page.msg.get('generator.generate')}</button>
@@ -56,7 +57,7 @@
   </ul>
   {/if}
 
-  <h2>Single asset download</h2>
+  <h2>{page.msg.get('generator.singleAsset')}</h2>
   <ul class="assets">
     {#for generator in page.generators}
     <li>

@@ -29,6 +29,8 @@ public class Java2DRenderer implements Renderer {
 
     public static final String ID = "java2d";
 
+    private static final int MIN_FONT_SIZE = 8;
+
     @Override
     public String id() {
         return ID;
@@ -65,9 +67,10 @@ public class Java2DRenderer implements Renderer {
         for (Component component : plan.components()) {
             switch (component) {
                 case Component.Header header -> {
-                    drawText(g, header.title(), header.box(), primary, fontSize(header.box(), 0.30), Font.BOLD);
-                    drawText(g, header.subtitle(), shift(header.box(), 0.62), secondary,
-                            fontSize(header.box(), 0.16), Font.PLAIN);
+                    drawText(g, header.title(), header.box().band(0, 0.68), primary,
+                            fontSize(header.box(), 0.34), Font.BOLD);
+                    drawText(g, header.subtitle(), header.box().band(0.70, 1), secondary,
+                            fontSize(header.box(), 0.18), Font.PLAIN);
                 }
                 case Component.DateBadge badge -> {
                     g.setColor(primary);
@@ -75,8 +78,8 @@ public class Java2DRenderer implements Renderer {
                     String text = badge.time() == null || badge.time().isBlank()
                             ? badge.date()
                             : badge.date() + " - " + badge.time();
-                    drawText(g, text, badge.box().inset(badge.box().height() * 0.22), background,
-                            fontSize(badge.box(), 0.5), Font.BOLD);
+                    drawText(g, text, badge.box().inset(badge.box().height() * 0.18), background,
+                            fontSize(badge.box(), 0.45), Font.BOLD);
                 }
                 case Component.SpeakerCard card -> {
                     card(g, card.box(), radius, primary, secondary);
@@ -133,26 +136,45 @@ public class Java2DRenderer implements Renderer {
 
     private void cardText(Graphics2D g, Box box, String name, String title, String subtitle,
             Color primary, Color secondary, Color muted) {
-        Box inner = box.inset(box.height() * 0.12);
-        drawText(g, name, inner, primary, fontSize(inner, 0.22), Font.BOLD);
-        drawText(g, title, shift(inner, 0.40), secondary, fontSize(inner, 0.16), Font.PLAIN);
-        if (subtitle != null && !subtitle.isBlank()) {
-            drawText(g, subtitle, shift(inner, 0.68), muted, fontSize(inner, 0.13), Font.PLAIN);
+        Box inner = box.inset(Math.min(box.width(), box.height()) * 0.08);
+        boolean hasSubtitle = subtitle != null && !subtitle.isBlank();
+        drawText(g, name, inner.band(0, hasSubtitle ? 0.38 : 0.45), primary,
+                fontSize(inner, 0.26), Font.BOLD);
+        drawText(g, title, inner.band(hasSubtitle ? 0.40 : 0.47, hasSubtitle ? 0.72 : 1), secondary,
+                fontSize(inner, 0.20), Font.PLAIN);
+        if (hasSubtitle) {
+            drawText(g, subtitle, inner.band(0.74, 1), muted, fontSize(inner, 0.16), Font.PLAIN);
         }
     }
 
+    /**
+     * Draws the text centred in its box, shrinking the font until every wrapped
+     * line fits: banner boxes are small on wide, short canvases.
+     */
     private void drawText(Graphics2D g, String text, Box box, Color color, int size, int style) {
-        if (text == null || text.isBlank()) {
+        if (text == null || text.isBlank() || box.width() <= 0 || box.height() <= 0) {
             return;
         }
         g.setColor(color);
-        g.setFont(new Font(Font.SANS_SERIF, style, Math.max(size, 8)));
-        List<String> lines = wrap(g, text, box.width());
-        int lineHeight = g.getFontMetrics().getHeight();
-        int y = (int) box.y() + g.getFontMetrics().getAscent();
+        for (int candidate = Math.max(size, MIN_FONT_SIZE); candidate >= MIN_FONT_SIZE; candidate--) {
+            g.setFont(new Font(Font.SANS_SERIF, style, candidate));
+            List<String> lines = wrap(g, text, box.width());
+            int lineHeight = g.getFontMetrics().getHeight();
+            boolean fits = lines.size() * lineHeight <= box.height()
+                    && lines.stream().allMatch(line -> g.getFontMetrics().stringWidth(line) <= box.width());
+            if (fits || candidate == MIN_FONT_SIZE) {
+                draw(g, lines, box, lineHeight);
+                return;
+            }
+        }
+    }
+
+    private void draw(Graphics2D g, List<String> lines, Box box, int lineHeight) {
+        double blockHeight = lines.size() * lineHeight;
+        int y = (int) Math.round(box.centerY() - blockHeight / 2) + g.getFontMetrics().getAscent();
         for (String line : lines) {
             int width = g.getFontMetrics().stringWidth(line);
-            g.drawString(line, (int) (box.centerX() - width / 2.0), y);
+            g.drawString(line, (int) Math.round(box.centerX() - width / 2.0), y);
             y += lineHeight;
         }
     }
@@ -184,10 +206,6 @@ public class Java2DRenderer implements Renderer {
             return company;
         }
         return company == null || company.isBlank() ? role : role + " @ " + company;
-    }
-
-    private static Box shift(Box box, double fraction) {
-        return new Box(box.x(), box.y() + box.height() * fraction, box.width(), box.height() * (1 - fraction));
     }
 
     private static RoundRectangle2D.Double rounded(Box box, int radius) {

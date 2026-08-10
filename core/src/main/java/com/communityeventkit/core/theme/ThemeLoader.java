@@ -8,6 +8,8 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * Loads {@code themes/<name>.yml} from the working directory first, falling
@@ -15,6 +17,8 @@ import java.nio.file.Path;
  */
 @ApplicationScoped
 public class ThemeLoader {
+
+    private static final List<String> BUNDLED = List.of("dark", "minimal");
 
     private static final ObjectMapper MAPPER = new ObjectMapper(new YAMLFactory());
 
@@ -26,6 +30,26 @@ public class ThemeLoader {
 
     public ThemeLoader(Path themesDir) {
         this.themesDir = themesDir;
+    }
+
+    /** Theme files next to the working directory, or the two bundled ones. */
+    public List<String> names() {
+        if (Files.isDirectory(themesDir)) {
+            try (Stream<Path> files = Files.list(themesDir)) {
+                List<String> names = files
+                        .map(file -> file.getFileName().toString())
+                        .filter(name -> name.endsWith(".yml"))
+                        .map(name -> name.substring(0, name.length() - ".yml".length()))
+                        .sorted()
+                        .toList();
+                if (!names.isEmpty()) {
+                    return names;
+                }
+            } catch (IOException e) {
+                throw new UncheckedIOException("Cannot list themes in " + themesDir, e);
+            }
+        }
+        return BUNDLED;
     }
 
     public Theme load(String name) {

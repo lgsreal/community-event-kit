@@ -26,6 +26,13 @@ public class QutePlaywrightRenderer implements Renderer {
     public static final String ID = "playwright";
 
     private static final Logger LOG = Logger.getLogger(QutePlaywrightRenderer.class);
+
+    /**
+     * Without this the driver prints a page-long list of missing system
+     * libraries; the launch failure alone tells us to fall back.
+     */
+    private static final Playwright.CreateOptions QUIET = new Playwright.CreateOptions()
+            .setEnv(Map.of("PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS", "1"));
     private static final BrowserType.LaunchOptions HEADLESS = new BrowserType.LaunchOptions().setHeadless(true);
 
     private final Template template;
@@ -47,7 +54,7 @@ public class QutePlaywrightRenderer implements Renderer {
         if (known != null) {
             return known;
         }
-        try (Playwright playwright = Playwright.create();
+        try (Playwright playwright = Playwright.create(QUIET);
                 Browser browser = playwright.chromium().launch(HEADLESS)) {
             available = browser.isConnected();
         } catch (RuntimeException e) {
@@ -74,7 +81,7 @@ public class QutePlaywrightRenderer implements Renderer {
                 .data("qr", qrDataUris(plan))
                 .render();
 
-        try (Playwright playwright = Playwright.create();
+        try (Playwright playwright = Playwright.create(QUIET);
                 Browser browser = playwright.chromium().launch(HEADLESS)) {
             Page page = browser.newPage(new Browser.NewPageOptions()
                     .setViewportSize(plan.target().width(), plan.target().height())

@@ -1,6 +1,7 @@
 package com.communityeventkit.generator.web;
 
 import com.communityeventkit.core.i18n.Messages;
+import com.communityeventkit.core.model.EventValidationException;
 import com.communityeventkit.core.security.User;
 import com.communityeventkit.core.storage.Storage;
 import com.communityeventkit.generator.GenerationRequest;
@@ -65,7 +66,7 @@ public class AdminResource {
     @GET
     @Produces(MediaType.TEXT_HTML)
     public TemplateInstance index() {
-        return Templates.index(page(Messages.DEFAULT.toLanguageTag(), List.of(), null));
+        return Templates.index(page(new GenerateForm(), List.of(), null));
     }
 
     @POST
@@ -73,9 +74,13 @@ public class AdminResource {
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(MediaType.TEXT_HTML)
     public TemplateInstance generate(@BeanParam GenerateForm form) {
-        GenerationResult result = generation.generate(request(form, defaultOutputDir));
-        return Templates.index(page(form.locale, result.files(),
-                Messages.of(form.locale).format("generator.done", result.outputDir().toAbsolutePath())));
+        try {
+            GenerationResult result = generation.generate(request(form, defaultOutputDir));
+            return Templates.index(page(form, result.files(),
+                    Messages.of(form.locale).format("generator.done", result.outputDir().toAbsolutePath())));
+        } catch (EventValidationException e) {
+            return Templates.index(page(form, List.of(), e.getMessage()));
+        }
     }
 
     /** Streams a single asset, byte-for-byte identical to the CLI output. */
@@ -101,24 +106,41 @@ public class AdminResource {
     @Produces(MediaType.TEXT_HTML)
     public TemplateInstance upload(@RestForm("asset") FileUpload asset, @RestForm String locale) {
         String stored = storage.saveUploadedFile(read(asset.uploadedFile()), asset.fileName());
-        return Templates.index(page(locale, List.of(), stored));
+        GenerateForm form = new GenerateForm();
+        form.locale = locale;
+        return Templates.index(page(form, List.of(), stored));
     }
 
     private GenerationRequest request(GenerateForm form, java.nio.file.Path outputDir) {
-        java.nio.file.Path eventFile = form.eventFile == null
-                ? defaultEventFile
-                : form.eventFile.uploadedFile();
+        java.nio.file.Path eventFile = uploaded(form).orElse(defaultEventFile);
         Set<String> outputs = OutputSelection.expand(form.groups());
         return new GenerationRequest(eventFile, outputs, form.theme, form.locale, form.provider, outputDir);
     }
 
-    private GeneratorPage page(String locale, List<String> files, String message) {
-        Messages messages = Messages.of(locale);
+    /** A form submitted with no file chosen carries an empty part, not null. */
+    private static java.util.Optional<java.nio.file.Path> uploaded(GenerateForm form) {
+        if (form.eventFile == null) {
+            return java.util.Optional.empty();
+        }
+        java.nio.file.Path file = form.eventFile.uploadedFile();
+        try {
+            return file != null && Files.size(file) > 0 ? java.util.Optional.of(file) : java.util.Optional.empty();
+        } catch (IOException e) {
+            return java.util.Optional.empty();
+        }
+    }
+
+    private GeneratorPage page(GenerateForm form, List<String> files, String message) {
+        Messages messages = Messages.of(form.locale);
         return new GeneratorPage(
                 messages,
-                locale,
+                form.locale,
                 OutputSelection.GROUPS.keySet().stream().sorted().toList(),
+                form.groups(),
+                generation.availableThemes(),
+                form.theme,
                 providers.ids(),
+                form.provider,
                 generation.availableGenerators().stream().map(g -> g.id()).toList(),
                 files,
                 message,
@@ -152,7 +174,11 @@ public class AdminResource {
             Messages msg,
             String locale,
             List<String> groups,
+            Set<String> selectedGroups,
+            List<String> themes,
+            String theme,
             List<String> providers,
+            String provider,
             List<String> generators,
             List<String> files,
             String message,

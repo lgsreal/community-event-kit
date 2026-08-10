@@ -29,7 +29,7 @@ class AdminFormTest {
         given().auth().form("admin", "test-admin-password", FORM)
                 .when().get("/admin")
                 .then().statusCode(200)
-                .body(containsString("requireCsvCheck"))
+                .body(containsString("name=\"requireCsvCheck\" checked"))
                 .body(not(containsString("!certificate.signerName!")))
                 .body(not(containsString("!certificate.signerRole!")));
     }

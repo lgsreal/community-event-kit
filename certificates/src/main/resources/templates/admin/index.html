@@ -38,7 +38,7 @@
       <div class="row">
         <select name="contentType">
           {#for type in page.contentTypes}
-          <option value="{type}" selected?={type == slot.type}>{page.msg.get(type.messageKey)}</option>
+          <option value="{type}"{#if type == slot.type} selected{/if}>{page.msg.get(type.messageKey)}</option>
           {/for}
         </select>
         <input type="text" name="contentTitle" value="{slot.title}">
@@ -47,7 +47,7 @@
     </fieldset>
 
     <label class="inline">
-      <input type="checkbox" name="requireCsvCheck" checked?={page.form.requireCsvCheck}>
+      <input type="checkbox" name="requireCsvCheck"{#if page.form.requireCsvCheck} checked{/if}>
       {page.msg.get('portal.requireCsvCheck')}
     </label>
     <label>{page.msg.get('portal.eventKeyword')}
@@ -87,8 +87,8 @@
   <form method="post" action="/admin/send">
     <label>{page.msg.get('generator.locale')}
       <select name="locale">
-        <option value="pt-BR" selected?={page.locale == 'pt-BR'}>pt-BR</option>
-        <option value="en" selected?={page.locale == 'en'}>en</option>
+        <option value="pt-BR"{#if page.locale == 'pt-BR'} selected{/if}>pt-BR</option>
+        <option value="en"{#if page.locale == 'en'} selected{/if}>en</option>
       </select>
     </label>
     <p class="hint">{page.msg.get('admin.localeHint')}</p>

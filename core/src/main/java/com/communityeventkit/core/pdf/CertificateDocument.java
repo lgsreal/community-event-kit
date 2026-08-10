@@ -129,11 +129,11 @@ public class CertificateDocument {
 
                 y = contents(content, config, messages, y, regular, bold, darkBlue);
 
-                y -= 60;
+                y -= 80;
                 Optional<PDImageXObject> signature = image(document, config.signaturePath(), "signature");
                 if (signature.isPresent()) {
                     PDImageXObject image = signature.get();
-                    float[] size = PdfImages.fit(image.getWidth(), image.getHeight(), 120, 50);
+                    float[] size = PdfImages.fit(image.getWidth(), image.getHeight(), 200, 70);
                     content.drawImage(image, WIDTH / 2 - size[0] / 2, y, size[0], size[1]);
                 }
 
@@ -191,15 +191,15 @@ public class CertificateDocument {
         }
         float size = 8;
         String text = messages.get("certificate.eventLabel") + " " + config.eventUrl();
-        float rightMargin = 50;
+        float leftMargin = 50;
         float urlY = 45;
         content.setNonStrokingColor(GRAY);
-        PdfText.at(content, regular, size, WIDTH - rightMargin - PdfText.width(regular, text, size), urlY, text);
+        PdfText.at(content, regular, size, leftMargin, urlY, text);
 
         PDImageXObject qr = PdfImages.embed(document, QrCodes.png(config.eventUrl(), 240), "qr");
         if (qr != null) {
             float qrSize = 60;
-            content.drawImage(qr, WIDTH - rightMargin - qrSize, urlY + size + 8, qrSize, qrSize);
+            content.drawImage(qr, leftMargin, urlY + size + 8, qrSize, qrSize);
         }
     }
 

@@ -53,7 +53,7 @@ are unset the app logs a warning and no one can log in (the CLI still works).
 | `cek.event-file` | `events/aug26.yml` | Event used by the admin UI when no file is uploaded |
 | `cek.output-dir` | `output` | Where the admin UI writes assets |
 | `cek.data-dir` | `data` | Users and uploaded assets |
-| `cek.renderer` | `auto` | `auto`, `playwright` or `java2d` |
+| `cek.renderer` | `java2d` | `java2d` (no browser needed) or `playwright` (opt-in) |
 
 ## Deploy
 

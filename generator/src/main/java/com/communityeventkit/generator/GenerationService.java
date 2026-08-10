@@ -79,6 +79,10 @@ public class GenerationService {
         return Files.isRegularFile(file) ? Optional.of(file) : Optional.empty();
     }
 
+    public java.util.List<String> availableThemes() {
+        return themes.names();
+    }
+
     public Path createTemporaryOutputDir() {
         try {
             return Files.createTempDirectory("cek-output");
