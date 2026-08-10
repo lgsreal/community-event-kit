@@ -31,8 +31,11 @@ registration QR code, and the participation certificates.
 - Deterministic layout: a `LayoutPlanner` produces a serializable `layout.json` (positions, sizes,
   constraints). Renderers only draw — they never make layout decisions, and AI never touches
   positioning.
-- Assets out of the box: YouTube / LinkedIn / Instagram feed & story banners, `event-description.md`,
-  `linkedin-post.md`, `twitter-post.md`, `confirmation-email.html`, `agenda.pdf`, `qr-code.png`.
+- Assets out of the box: YouTube / LinkedIn / Instagram feed & story banners, `agenda.pdf`,
+  `qr-code.png`, `confirmation-email.html`, and copy written for each audience —
+  `linkedin-post.md`, `twitter-post.md` (X), `instagram-caption.md` (hook first, hashtags last,
+  link in bio), `whatsapp-message.md` (short and forwardable, also fine for Telegram) and the
+  long-form `event-description.md`.
 - Two front-ends, one brain: the CLI and the admin web UI call the same service, and a test asserts
   they produce identical bytes.
 - Certificates: A4-landscape localized PDF, public attendee download gated by CSV e-mail or a shared

@@ -11,7 +11,8 @@ public final class OutputSelection {
     public static final Map<String, List<String>> GROUPS = Map.of(
             "youtube", List.of("youtube-banner"),
             "social", List.of("instagram-feed-banner", "instagram-story-banner", "linkedin-banner",
-                    "linkedin-post", "twitter-post", "event-description"),
+                    "linkedin-post", "twitter-post", "instagram-caption", "whatsapp-message",
+                    "event-description"),
             "email", List.of("confirmation-email"),
             "website", List.of("website"),
             "agenda", List.of("agenda"),

@@ -17,6 +17,12 @@ public interface AiProvider {
 
     String generateDescription(Event event, Messages messages);
 
+    /** Caption for a feed post: hook first, hashtags last, link in bio. */
+    String generateInstagramCaption(Event event, Messages messages);
+
+    /** Short forwardable message for WhatsApp and Telegram groups. */
+    String generateChatMessage(Event event, Messages messages);
+
     String suggestTheme(Event event);
 
     java.util.List<String> suggestColors(Event event);

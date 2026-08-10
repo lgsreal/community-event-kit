@@ -45,6 +45,22 @@ abstract class LlmAiProvider implements AiProvider {
     }
 
     @Override
+    public String generateInstagramCaption(Event event, Messages messages) {
+        return attempt(() -> copywriter.instagramCaption(language(messages), event.title(),
+                messages.date(event.date()), location(event), agenda(event), registration(event),
+                fallback.hashtags(event)),
+                () -> fallback.generateInstagramCaption(event, messages));
+    }
+
+    @Override
+    public String generateChatMessage(Event event, Messages messages) {
+        return attempt(() -> copywriter.chatMessage(language(messages), event.title(),
+                messages.date(event.date()), event.time() == null ? "" : event.time(),
+                location(event), agenda(event), registration(event)),
+                () -> fallback.generateChatMessage(event, messages));
+    }
+
+    @Override
     public String suggestTheme(Event event) {
         return fallback.suggestTheme(event);
     }

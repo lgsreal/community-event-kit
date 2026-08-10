@@ -41,6 +41,16 @@ public class GeminiProvider implements AiProvider {
     }
 
     @Override
+    public String generateInstagramCaption(Event event, Messages messages) {
+        return fallback.generateInstagramCaption(event, messages);
+    }
+
+    @Override
+    public String generateChatMessage(Event event, Messages messages) {
+        return fallback.generateChatMessage(event, messages);
+    }
+
+    @Override
     public String suggestTheme(Event event) {
         return fallback.suggestTheme(event);
     }
