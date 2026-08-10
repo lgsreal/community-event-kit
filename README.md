@@ -82,7 +82,7 @@ mvn package -pl generator -am
 ./bin/community-event outputs                 # list what this build can produce
 
 # Admin web UI (same features as the CLI); `serve` is what keeps HTTP running
-CEK_ADMIN_USERNAME=admin CEK_ADMIN_PASSWORD=change-me \
+CEK_ADMIN_USERNAME=admin CEK_ADMIN_PASSWORD="$(openssl rand -base64 18)" \
   mvn quarkus:dev -pl generator -Dquarkus.args=serve
 # http://localhost:8080/login
 ```
@@ -114,7 +114,7 @@ Separate deployable with its own port and persistent `data/`. See
 
 ```bash
 mvn package -pl certificates -am
-CEK_ADMIN_USERNAME=admin CEK_ADMIN_PASSWORD=change-me \
+CEK_ADMIN_USERNAME=admin CEK_ADMIN_PASSWORD="$(openssl rand -base64 18)" \
 CEK_PUBLIC_URL=https://certificates.example.org/ \
 java -jar certificates/target/quarkus-app/quarkus-run.jar
 ```
@@ -160,7 +160,7 @@ speakers:
 
 | Variable | Used by | Meaning |
 |---|---|---|
-| `CEK_ADMIN_USERNAME`, `CEK_ADMIN_PASSWORD` | both | Seeds the first administrator into `data/users.json` when it is empty |
+| `CEK_ADMIN_USERNAME`, `CEK_ADMIN_PASSWORD` | both | Seeds the first administrator into `data/users.json` when it is empty. The password must have at least 12 characters and must not be a placeholder such as `change-me`; otherwise no user is seeded and startup logs an error |
 | `CEK_DATA_DIR` | both | Where `users.json`, uploads, event config and the attendee CSV live (default `data`) |
 | `CEK_PUBLIC_URL` | certificates | URL encoded in the certificate QR code |
 | `CEK_SMTP_CONFIGURED` | certificates | Set to `true` once SMTP works; otherwise bulk sending is refused with a clear message |

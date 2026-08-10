@@ -36,6 +36,8 @@ import org.jboss.resteasy.reactive.multipart.FileUpload;
 @RolesAllowed(User.ADMIN)
 public class AdminResource {
 
+    private static final org.jboss.logging.Logger LOG = org.jboss.logging.Logger.getLogger(AdminResource.class);
+
     @CheckedTemplate(basePath = "admin")
     static class Templates {
         static native TemplateInstance index(GeneratorPage page);
@@ -82,11 +84,15 @@ public class AdminResource {
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     public Response generateOne(@jakarta.ws.rs.PathParam("id") String id, @BeanParam GenerateForm form) {
         java.nio.file.Path outputDir = generation.createTemporaryOutputDir();
-        return generation.generateOne(request(form, outputDir), id)
-                .map(file -> Response.ok(read(file))
-                        .header("Content-Disposition", "attachment; filename=\"" + file.getFileName() + "\"")
-                        .build())
-                .orElseGet(() -> Response.status(Response.Status.NOT_FOUND).build());
+        try {
+            return generation.generateOne(request(form, outputDir), id)
+                    .map(file -> Response.ok(read(file))
+                            .header("Content-Disposition", "attachment; filename=\"" + file.getFileName() + "\"")
+                            .build())
+                    .orElseGet(() -> Response.status(Response.Status.NOT_FOUND).build());
+        } finally {
+            deleteRecursively(outputDir);
+        }
     }
 
     @POST
@@ -117,6 +123,20 @@ public class AdminResource {
                 files,
                 message,
                 defaultEventFile.toString());
+    }
+
+    private static void deleteRecursively(java.nio.file.Path directory) {
+        try (var paths = Files.walk(directory)) {
+            paths.sorted(java.util.Comparator.reverseOrder()).forEach(path -> {
+                try {
+                    Files.deleteIfExists(path);
+                } catch (IOException e) {
+                    LOG.debugf("Could not delete %s: %s", path, e.getMessage());
+                }
+            });
+        } catch (IOException e) {
+            LOG.debugf("Could not clean up %s: %s", directory, e.getMessage());
+        }
     }
 
     private static byte[] read(java.nio.file.Path file) {

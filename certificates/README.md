@@ -11,7 +11,7 @@ This is the only module with persistent state and a public unauthenticated route
 ```bash
 mvn package -pl certificates -am
 
-CEK_ADMIN_USERNAME=admin CEK_ADMIN_PASSWORD=change-me \
+CEK_ADMIN_USERNAME=admin CEK_ADMIN_PASSWORD="$(openssl rand -base64 18)" \
 CEK_PUBLIC_URL=https://certificates.example.org/ \
 CEK_DATA_DIR=/var/lib/community-event-kit \
 java -jar certificates/target/quarkus-app/quarkus-run.jar

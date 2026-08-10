@@ -51,10 +51,19 @@ public class QutePlaywrightRenderer implements Renderer {
                 Browser browser = playwright.chromium().launch(HEADLESS)) {
             available = browser.isConnected();
         } catch (RuntimeException e) {
-            LOG.infof("Headless browser unavailable (%s); falling back to the Java2D renderer", e.getMessage());
+            LOG.infof("Headless browser unavailable (%s); falling back to the Java2D renderer", firstLine(e));
             available = false;
         }
         return available;
+    }
+
+    /** Playwright reports missing system libraries over dozens of lines. */
+    private static String firstLine(RuntimeException e) {
+        String message = e.getMessage();
+        if (message == null || message.isBlank()) {
+            return e.getClass().getSimpleName();
+        }
+        return message.lines().findFirst().orElse(message).trim();
     }
 
     @Override

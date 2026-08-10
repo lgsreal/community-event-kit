@@ -47,6 +47,19 @@ class PortalGatingTest {
     }
 
     @Test
+    void keywordModeRefusesNamesThatWouldEndUpPrintedOnThePdf() {
+        configure(false, "CloudNative");
+
+        given().formParam("name", "A".repeat(200)).formParam("keyword", "CloudNative").formParam("lang", "en")
+                .when().post("/certificate")
+                .then().statusCode(400).body(containsString("Invalid name"));
+
+        given().formParam("name", "Ada\u0007Lovelace").formParam("keyword", "CloudNative").formParam("lang", "en")
+                .when().post("/certificate")
+                .then().statusCode(400).body(containsString("Invalid name"));
+    }
+
+    @Test
     void portalPageShowsTheConfiguredEvent() {
         configure(true, null);
 

@@ -1,5 +1,7 @@
 package com.communityeventkit.core.model;
 
+import com.fasterxml.jackson.core.JsonLocation;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -43,7 +45,7 @@ public class EventParser {
         try {
             return validated(mapper.readValue(yaml, Event.class));
         } catch (IOException e) {
-            throw new EventValidationException("Invalid event YAML", e);
+            throw new EventValidationException(describe(e), e);
         }
     }
 
@@ -51,8 +53,20 @@ public class EventParser {
         try {
             return validated(mapper.readValue(in, Event.class));
         } catch (IOException e) {
-            throw new EventValidationException("Invalid event YAML", e);
+            throw new EventValidationException(describe(e), e);
         }
+    }
+
+    /** Points at the offending line so a malformed file can be corrected. */
+    private static String describe(IOException e) {
+        if (!(e instanceof JsonProcessingException parsing)) {
+            return "Invalid event YAML: " + e.getMessage();
+        }
+        JsonLocation location = parsing.getLocation();
+        String where = location == null
+                ? ""
+                : " (line " + location.getLineNr() + ", column " + location.getColumnNr() + ")";
+        return "Invalid event YAML" + where + ": " + parsing.getOriginalMessage();
     }
 
     private Event validated(Event event) {

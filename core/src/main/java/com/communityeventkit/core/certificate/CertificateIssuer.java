@@ -16,6 +16,8 @@ import java.util.Optional;
 @ApplicationScoped
 public class CertificateIssuer {
 
+    private static final int MAX_NAME_LENGTH = 120;
+
     private final Storage storage;
     private final CertificateDocument document;
     private final ThemeLoader themes;
@@ -46,6 +48,9 @@ public class CertificateIssuer {
         if (isBlank(request.name())) {
             return Issued.rejected("portal.nameRequired");
         }
+        if (!isPrintableName(request.name())) {
+            return Issued.rejected("portal.nameInvalid");
+        }
         if (!config.matchesKeyword(request.keyword())) {
             return Issued.rejected("portal.invalidKeyword");
         }
@@ -64,6 +69,12 @@ public class CertificateIssuer {
 
     private static boolean isBlank(String value) {
         return value == null || value.isBlank();
+    }
+
+    /** Whatever a visitor types ends up printed on the PDF, so keep it sane. */
+    private static boolean isPrintableName(String name) {
+        String trimmed = name.trim();
+        return trimmed.length() <= MAX_NAME_LENGTH && trimmed.chars().noneMatch(Character::isISOControl);
     }
 
     /** Either a PDF or the message key explaining the refusal. */

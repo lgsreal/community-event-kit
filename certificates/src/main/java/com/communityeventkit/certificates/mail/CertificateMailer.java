@@ -1,6 +1,7 @@
 package com.communityeventkit.certificates.mail;
 
 import com.communityeventkit.core.certificate.Attendee;
+import com.communityeventkit.core.certificate.CertificateDelivery;
 import com.communityeventkit.core.certificate.CertificateConfig;
 import com.communityeventkit.core.i18n.Messages;
 import io.quarkus.mailer.Mail;
@@ -16,7 +17,7 @@ import org.jboss.logging.Logger;
  * chosen by the administrator.
  */
 @ApplicationScoped
-public class CertificateMailer {
+public class CertificateMailer implements CertificateDelivery {
 
     private static final Logger LOG = Logger.getLogger(CertificateMailer.class);
 
@@ -33,11 +34,17 @@ public class CertificateMailer {
         this.smtpConfigured = smtpConfigured;
     }
 
+    @Override
+    public boolean isAvailable() {
+        return smtpConfigured;
+    }
+
     public boolean isConfigured() {
         return smtpConfigured;
     }
 
-    public boolean send(Attendee attendee, CertificateConfig config, byte[] pdf, Messages messages) {
+    @Override
+    public boolean deliver(Attendee attendee, CertificateConfig config, byte[] pdf, Messages messages) {
         String html = body
                 .data("msg", messages)
                 .data("attendee", attendee)

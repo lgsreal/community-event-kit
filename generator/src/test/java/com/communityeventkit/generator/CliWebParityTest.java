@@ -36,7 +36,7 @@ class CliWebParityTest {
 
         byte[] fromCli = Files.readAllBytes(cliOutput.resolve("qr-code.png"));
         byte[] fromWeb = given()
-                .auth().form("admin", "admin123", TestAuth.FORM)
+                .auth().form("admin", "test-admin-password", TestAuth.FORM)
                 .multiPart("locale", "pt-BR")
                 .when().post("/admin/generate/qr-code")
                 .then().statusCode(200)
@@ -59,8 +59,30 @@ class CliWebParityTest {
     }
 
     @Test
+    void singleAssetDownloadsLeaveNoTemporaryDirectoryBehind() throws IOException {
+        long before = temporaryOutputDirectories();
+
+        given().auth().form("admin", "test-admin-password", TestAuth.FORM)
+                .multiPart("locale", "pt-BR")
+                .when().post("/admin/generate/qr-code")
+                .then().statusCode(200);
+
+        assertTrue(temporaryOutputDirectories() <= before,
+                "temporary output directories were not cleaned up");
+    }
+
+    private static long temporaryOutputDirectories() throws IOException {
+        Path tmp = Path.of(System.getProperty("java.io.tmpdir"));
+        try (var entries = Files.list(tmp)) {
+            return entries.filter(Files::isDirectory)
+                    .filter(path -> path.getFileName().toString().startsWith("cek-output"))
+                    .count();
+        }
+    }
+
+    @Test
     void webRejectsUnknownGenerators() {
-        given().auth().form("admin", "admin123", TestAuth.FORM)
+        given().auth().form("admin", "test-admin-password", TestAuth.FORM)
                 .multiPart("locale", "pt-BR")
                 .when().post("/admin/generate/nope")
                 .then().statusCode(404);
@@ -68,7 +90,7 @@ class CliWebParityTest {
 
     @Test
     void adminPageIsHtml() {
-        given().auth().form("admin", "admin123", TestAuth.FORM)
+        given().auth().form("admin", "test-admin-password", TestAuth.FORM)
                 .when().get("/admin")
                 .then().statusCode(200).contentType(ContentType.HTML);
     }

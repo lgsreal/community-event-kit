@@ -60,7 +60,7 @@ class BulkEmailLocaleTest {
     }
 
     private void send(String locale) {
-        given().auth().form("admin", "admin123", FORM)
+        given().auth().form("admin", "test-admin-password", FORM)
                 .formParam("locale", locale)
                 .when().post("/admin/send")
                 .then().statusCode(200);

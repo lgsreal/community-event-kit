@@ -15,7 +15,7 @@ cek.smtp-configured=true
 
 # Bootstrap administrator (prefer CEK_ADMIN_USERNAME / CEK_ADMIN_PASSWORD)
 cek.admin.username=admin
-cek.admin.password=change-me
+cek.admin.password=replace-with-a-strong-password-at-least-12-chars
 
 # SMTP
 quarkus.mailer.from=no-reply@example.org

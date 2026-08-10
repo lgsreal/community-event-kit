@@ -66,12 +66,17 @@ public final class PdfText {
         for (char c : text.toCharArray()) {
             if (c == '\n' || c == '\r' || c == '\t') {
                 out.append(' ');
-            } else if (c >= 32 && c <= 255 || c == '\u2022' || c == '\u2013' || c == '\u2014') {
+            } else if (isEncodable(c)) {
                 out.append(c);
             } else {
                 out.append('?');
             }
         }
         return out.toString();
+    }
+
+    private static boolean isEncodable(char c) {
+        boolean printableLatin1 = c >= 32 && c <= 126 || c >= 160 && c <= 255;
+        return printableLatin1 || c == '\u2022' || c == '\u2013' || c == '\u2014';
     }
 }

@@ -32,10 +32,10 @@ The `serve` command is the one that keeps the HTTP server running; without it th
 one-shot CLI and exits.
 
 ```bash
-CEK_ADMIN_USERNAME=admin CEK_ADMIN_PASSWORD=change-me \
+CEK_ADMIN_USERNAME=admin CEK_ADMIN_PASSWORD="$(openssl rand -base64 18)" \
   mvn quarkus:dev -pl generator -Dquarkus.args=serve
 # or
-CEK_ADMIN_USERNAME=admin CEK_ADMIN_PASSWORD=change-me \
+CEK_ADMIN_USERNAME=admin CEK_ADMIN_PASSWORD="$(openssl rand -base64 18)" \
   java -jar generator/target/quarkus-app/quarkus-run.jar serve
 ```
 
