@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="{page.msg.tag}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{page.msg.get('generator.title')}</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="card">
+  <h1>{page.msg.get('generator.title')}</h1>
+  {#if page.message}<p class="notice">{page.message}</p>{/if}
+
+  <form method="post" action="/admin/generate" enctype="multipart/form-data">
+    <label>{page.msg.get('generator.eventFile')} ({page.eventFile})
+      <input type="file" name="event" accept=".yml,.yaml">
+    </label>
+
+    <label>{page.msg.get('generator.theme')}
+      <select name="theme">
+        <option value="minimal">minimal</option>
+        <option value="dark">dark</option>
+      </select>
+    </label>
+
+    <label>{page.msg.get('generator.locale')}
+      <select name="locale">
+        <option value="pt-BR" selected?={page.locale == 'pt-BR'}>pt-BR</option>
+        <option value="en" selected?={page.locale == 'en'}>en</option>
+      </select>
+    </label>
+
+    <label>{page.msg.get('generator.provider')}
+      <select name="provider">
+        {#for provider in page.providers}
+        <option value="{provider}">{provider}</option>
+        {/for}
+      </select>
+    </label>
+
+    <fieldset>
+      <legend>{page.msg.get('generator.outputs')}</legend>
+      {#for group in page.groups}
+      <label class="inline"><input type="checkbox" name="group" value="{group}"> {group}</label>
+      {/for}
+      <p class="hint">Leave all unchecked to generate the default set, exactly like <code>community-event generate</code>.</p>
+    </fieldset>
+
+    <button type="submit">{page.msg.get('generator.generate')}</button>
+  </form>
+
+  {#if page.files.size > 0}
+  <h2>{page.msg.get('generator.outputs')}</h2>
+  <ul>
+    {#for file in page.files}<li>{file}</li>{/for}
+  </ul>
+  {/if}
+
+  <h2>Single asset download</h2>
+  <ul class="assets">
+    {#for generator in page.generators}
+    <li>
+      <form method="post" action="/admin/generate/{generator}" enctype="multipart/form-data">
+        <input type="hidden" name="locale" value="{page.locale}">
+        <button type="submit">{generator}</button>
+      </form>
+    </li>
+    {/for}
+  </ul>
+
+  <form method="post" action="/logout"><button type="submit" class="link">{page.msg.get('admin.logout')}</button></form>
+</main>
+</body>
+</html>

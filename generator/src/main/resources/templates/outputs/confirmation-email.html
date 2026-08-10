@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="{msg.tag}">
+<head><meta charset="utf-8"><title>{msg.format('email.confirmationSubject', event.title)}</title></head>
+<body style="font-family: {theme.typography.bodyFont}; color: {theme.colors.text}; background: {theme.colors.background};">
+  <div style="max-width: 620px; margin: 0 auto; padding: 32px;">
+    <h1 style="color: {theme.colors.primary};">{event.title}</h1>
+    <p>{msg.format('email.confirmationIntro', event.title).raw}</p>
+    <p><strong>{msg.get('portal.eventDate')}:</strong> {date}{#if event.time} - {event.time}{/if}</p>
+    {#if event.location}<p><strong>{event.location.oneLine}</strong></p>{/if}
+    <h2 style="color: {theme.colors.secondary};">{msg.get('agenda.title')}</h2>
+    <ul>
+      {#for talk in event.talks}
+      <li><strong>{talk.title}</strong> - {talk.presenterNames}</li>
+      {/for}
+    </ul>
+    {#if event.registrationUrl}
+    <p><a href="{event.registrationUrl}" style="color: {theme.colors.secondary};">{event.registrationUrl}</a></p>
+    {/if}
+  </div>
+</body>
+</html>

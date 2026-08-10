@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="{page.lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{page.msg.get('portal.title')}</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="card narrow">
+  <h1>{page.msg.get('portal.title')}</h1>
+
+  {#if page.config}
+    <p>{#if page.config.requireCsvCheck}{page.msg.get('portal.description')}{#else}{page.msg.get('portal.descriptionKeyword')}{/if}</p>
+    {#if page.error}<p class="error">{page.error}</p>{/if}
+
+    <form method="post" action="/certificate">
+      <input type="hidden" name="lang" value="{page.lang}">
+      {#if page.config.requireCsvCheck}
+      <label>{page.msg.get('portal.email')}
+        <input type="email" name="email" placeholder="{page.msg.get('portal.emailPlaceholder')}" required>
+      </label>
+      {#else}
+      <label>{page.msg.get('portal.nameLabel')}
+        <input type="text" name="name" placeholder="{page.msg.get('portal.namePlaceholder')}" required>
+      </label>
+      <label>{page.msg.get('portal.keywordLabel')}
+        <input type="text" name="keyword" placeholder="{page.msg.get('portal.keywordPlaceholder')}" required>
+      </label>
+      {/if}
+      <button type="submit">{page.msg.get('portal.downloadButton')}</button>
+    </form>
+
+    <h2>{page.msg.get('portal.eventInfo')}</h2>
+    <table>
+      <tr><th>{page.msg.get('portal.eventName')}</th><td>{page.config.title}</td></tr>
+      <tr><th>{page.msg.get('portal.eventDate')}</th><td>{page.eventDate}</td></tr>
+      <tr><th>{page.msg.get('portal.eventDuration')}</th><td>{page.msg.format('portal.hours', page.config.durationHours)}</td></tr>
+    </table>
+
+    <p class="hint">{page.msg.get('portal.scanQr')}</p>
+    <img src="{page.qr}" alt="QR" width="160" height="160">
+  {#else}
+    <p class="notice">{page.msg.get('portal.noEvent')}</p>
+  {/if}
+
+  <p class="hint"><a href="/?lang=pt-BR">pt-BR</a> &middot; <a href="/?lang=en">en</a> &middot; <a href="/admin">{page.msg.get('admin.title')}</a></p>
+</main>
+</body>
+</html>

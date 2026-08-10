@@ -1,0 +1,35 @@
+# Optional overrides. Anything here can also come from the environment variables
+# documented in .env.example, which is the recommended way to configure a deployment.
+
+# Persistent state and outputs
+cek.data-dir=data
+cek.output-dir=output
+cek.event-file=events/aug26.yml
+
+# Banner renderer: auto | playwright | java2d
+cek.renderer=auto
+
+# certificates only
+cek.public-url=https://certificates.example.org/
+cek.smtp-configured=true
+
+# Bootstrap administrator (prefer CEK_ADMIN_USERNAME / CEK_ADMIN_PASSWORD)
+cek.admin.username=admin
+cek.admin.password=change-me
+
+# SMTP
+quarkus.mailer.from=no-reply@example.org
+quarkus.mailer.host=smtp.example.org
+quarkus.mailer.port=587
+quarkus.mailer.username=
+quarkus.mailer.password=
+quarkus.mailer.start-tls=REQUIRED
+quarkus.mailer.mock=false
+
+# Optional AI copywriting
+quarkus.langchain4j.chat-model.provider=openai
+quarkus.langchain4j.openai.api-key=
+quarkus.langchain4j.anthropic.api-key=
+
+# HTTP
+quarkus.http.port=8080

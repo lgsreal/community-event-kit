@@ -1,0 +1,45 @@
+# Events as Code: this file is the single source of truth for the event.
+title: "Cloud Native & AI Meetup"
+date: 2026-08-26
+time: "19:00"
+
+location:
+  name: "Auditório Tech Hub"
+  address: "Av. Paulista, 1000"
+  city: "São Paulo"
+
+registration:
+  url: "https://example.org/events/aug26"
+
+branding:
+  organization: "Community Event Kit"
+  logo: "assets/logos/community.png"
+  theme: minimal
+
+speakers:
+  # Single presenter: name/role/company/photo plus the talk they give.
+  - name: "Ada Lovelace"
+    role: "Principal Engineer"
+    company: "ACME Cloud"
+    photo: "assets/logos/ada.png"
+    talk:
+      title: "Serverless sem sustos"
+
+  - name: "Grace Hopper"
+    role: "Staff Engineer"
+    company: "Nautilus"
+    photo: "assets/logos/grace.png"
+    talk:
+      title: "Depurando sistemas distribuídos"
+
+  # Multiple presenters share one slot: names/photos are lists.
+  - names:
+      - "Alan Turing"
+      - "Barbara Liskov"
+      - "Edsger Dijkstra"
+    photos:
+      - "assets/logos/alan.png"
+      - "assets/logos/barbara.png"
+      - "assets/logos/edsger.png"
+    talk:
+      title: "Painel: o futuro das plataformas"

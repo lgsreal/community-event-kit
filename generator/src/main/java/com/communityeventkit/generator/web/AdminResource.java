@@ -1,0 +1,141 @@
+package com.communityeventkit.generator.web;
+
+import com.communityeventkit.core.i18n.Messages;
+import com.communityeventkit.core.security.User;
+import com.communityeventkit.core.storage.Storage;
+import com.communityeventkit.generator.GenerationRequest;
+import com.communityeventkit.generator.GenerationResult;
+import com.communityeventkit.generator.GenerationService;
+import com.communityeventkit.generator.OutputSelection;
+import com.communityeventkit.generator.ai.AiProviders;
+import io.quarkus.qute.CheckedTemplate;
+import io.quarkus.qute.TemplateInstance;
+import jakarta.annotation.security.RolesAllowed;
+import jakarta.ws.rs.BeanParam;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.util.List;
+import java.util.Set;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.jboss.resteasy.reactive.RestForm;
+import org.jboss.resteasy.reactive.multipart.FileUpload;
+
+/**
+ * Admin UI: every CLI flag is available here, over the same
+ * {@link GenerationService}.
+ */
+@Path("/admin")
+@RolesAllowed(User.ADMIN)
+public class AdminResource {
+
+    @CheckedTemplate(basePath = "admin")
+    static class Templates {
+        static native TemplateInstance index(GeneratorPage page);
+    }
+
+    private final GenerationService generation;
+    private final AiProviders providers;
+    private final Storage storage;
+    private final java.nio.file.Path defaultEventFile;
+    private final java.nio.file.Path defaultOutputDir;
+
+    public AdminResource(
+            GenerationService generation,
+            AiProviders providers,
+            Storage storage,
+            @ConfigProperty(name = "cek.event-file", defaultValue = "events/aug26.yml") String eventFile,
+            @ConfigProperty(name = "cek.output-dir", defaultValue = "output") String outputDir) {
+        this.generation = generation;
+        this.providers = providers;
+        this.storage = storage;
+        this.defaultEventFile = java.nio.file.Path.of(eventFile);
+        this.defaultOutputDir = java.nio.file.Path.of(outputDir);
+    }
+
+    @GET
+    @Produces(MediaType.TEXT_HTML)
+    public TemplateInstance index() {
+        return Templates.index(page(Messages.DEFAULT.toLanguageTag(), List.of(), null));
+    }
+
+    @POST
+    @jakarta.ws.rs.Path("/generate")
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @Produces(MediaType.TEXT_HTML)
+    public TemplateInstance generate(@BeanParam GenerateForm form) {
+        GenerationResult result = generation.generate(request(form, defaultOutputDir));
+        return Templates.index(page(form.locale, result.files(),
+                Messages.of(form.locale).format("generator.done", result.outputDir().toAbsolutePath())));
+    }
+
+    /** Streams a single asset, byte-for-byte identical to the CLI output. */
+    @POST
+    @jakarta.ws.rs.Path("/generate/{id}")
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    public Response generateOne(@jakarta.ws.rs.PathParam("id") String id, @BeanParam GenerateForm form) {
+        java.nio.file.Path outputDir = generation.createTemporaryOutputDir();
+        return generation.generateOne(request(form, outputDir), id)
+                .map(file -> Response.ok(read(file))
+                        .header("Content-Disposition", "attachment; filename=\"" + file.getFileName() + "\"")
+                        .build())
+                .orElseGet(() -> Response.status(Response.Status.NOT_FOUND).build());
+    }
+
+    @POST
+    @jakarta.ws.rs.Path("/assets")
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @Produces(MediaType.TEXT_HTML)
+    public TemplateInstance upload(@RestForm("asset") FileUpload asset, @RestForm String locale) {
+        String stored = storage.saveUploadedFile(read(asset.uploadedFile()), asset.fileName());
+        return Templates.index(page(locale, List.of(), stored));
+    }
+
+    private GenerationRequest request(GenerateForm form, java.nio.file.Path outputDir) {
+        java.nio.file.Path eventFile = form.eventFile == null
+                ? defaultEventFile
+                : form.eventFile.uploadedFile();
+        Set<String> outputs = OutputSelection.expand(form.groups());
+        return new GenerationRequest(eventFile, outputs, form.theme, form.locale, form.provider, outputDir);
+    }
+
+    private GeneratorPage page(String locale, List<String> files, String message) {
+        Messages messages = Messages.of(locale);
+        return new GeneratorPage(
+                messages,
+                locale,
+                OutputSelection.GROUPS.keySet().stream().sorted().toList(),
+                providers.ids(),
+                generation.availableGenerators().stream().map(g -> g.id()).toList(),
+                files,
+                message,
+                defaultEventFile.toString());
+    }
+
+    private static byte[] read(java.nio.file.Path file) {
+        try {
+            return Files.readAllBytes(file);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot read " + file, e);
+        }
+    }
+
+    /** View model of the admin page. */
+    public record GeneratorPage(
+            Messages msg,
+            String locale,
+            List<String> groups,
+            List<String> providers,
+            List<String> generators,
+            List<String> files,
+            String message,
+            String eventFile) {
+    }
+}

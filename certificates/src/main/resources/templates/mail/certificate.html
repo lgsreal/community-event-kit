@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="{msg.tag}">
+<head><meta charset="utf-8"><title>{msg.get('email.heading')}</title></head>
+<body style="font-family: system-ui, sans-serif; color: #1a264d;">
+  <div style="max-width: 600px; margin: 0 auto; padding: 24px;">
+    <h1 style="color: #bf9933;">{msg.get('email.heading')}</h1>
+    <p>{msg.format('email.greeting', attendee.name)}</p>
+    <p>{msg.format('email.body', config.title).raw}</p>
+    <p>{msg.get('email.thanks')}</p>
+  </div>
+</body>
+</html>

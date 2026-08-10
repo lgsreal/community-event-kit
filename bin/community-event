@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# community-event: one-shot CLI. Starts no HTTP server and exits when done.
+set -euo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+jar="$here/generator/target/quarkus-app/quarkus-run.jar"
+
+if [[ ! -f "$jar" ]]; then
+  echo "Not built yet. Run: mvn package -pl generator -am" >&2
+  exit 1
+fi
+
+exec java -Dquarkus.http.host-enabled=false -jar "$jar" "$@"
