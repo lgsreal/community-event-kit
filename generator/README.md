@@ -28,11 +28,15 @@ No authentication, no HTTP server:
 
 ## Run as admin web app
 
+The `serve` command is the one that keeps the HTTP server running; without it the app behaves as a
+one-shot CLI and exits.
+
 ```bash
-CEK_ADMIN_USERNAME=admin CEK_ADMIN_PASSWORD=change-me mvn quarkus:dev -pl generator
+CEK_ADMIN_USERNAME=admin CEK_ADMIN_PASSWORD=change-me \
+  mvn quarkus:dev -pl generator -Dquarkus.args=serve
 # or
 CEK_ADMIN_USERNAME=admin CEK_ADMIN_PASSWORD=change-me \
-  java -jar generator/target/quarkus-app/quarkus-run.jar
+  java -jar generator/target/quarkus-app/quarkus-run.jar serve
 ```
 
 - `/login` — form login, backed by `data/users.json` (bcrypt).

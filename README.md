@@ -81,8 +81,9 @@ mvn package -pl generator -am
 ./bin/community-event generate events/aug26.yml --youtube --agenda --locale en --theme dark
 ./bin/community-event outputs                 # list what this build can produce
 
-# Admin web UI (same features as the CLI)
-CEK_ADMIN_USERNAME=admin CEK_ADMIN_PASSWORD=change-me mvn quarkus:dev -pl generator
+# Admin web UI (same features as the CLI); `serve` is what keeps HTTP running
+CEK_ADMIN_USERNAME=admin CEK_ADMIN_PASSWORD=change-me \
+  mvn quarkus:dev -pl generator -Dquarkus.args=serve
 # http://localhost:8080/login
 ```
 
@@ -99,6 +100,9 @@ CEK_ADMIN_USERNAME=admin CEK_ADMIN_PASSWORD=change-me mvn quarkus:dev -pl genera
 | `--locale <pt-BR\|en>` | language of every generated string (default `pt-BR`) |
 | `--provider <openai\|gemini\|anthropic\|none>` | AI copywriting (default `none`) |
 | `--output <dir>` | output directory (default `output/`) |
+
+`community-event serve` starts the admin UI instead of generating; every other command exits when
+it is done.
 
 Banners are rendered with a headless browser when one is available and with a Java2D renderer
 otherwise; force either with `cek.renderer=playwright|java2d`.
