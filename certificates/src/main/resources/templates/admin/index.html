@@ -9,7 +9,7 @@
 <body>
 <main class="card">
   <h1>{page.msg.get('admin.config')}</h1>
-  {#if page.message}<p class="notice">{page.message}</p>{/if}
+  {#if page.message}<p class="{#if page.message.error}error{#else}notice{/if}">{page.message.text}</p>{/if}
 
   <form method="post" action="/admin/config" enctype="multipart/form-data">
     <input type="hidden" name="locale" value="{page.locale}">

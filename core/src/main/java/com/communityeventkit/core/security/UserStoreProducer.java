@@ -50,7 +50,8 @@ public class UserStoreProducer {
             return;
         }
         if (adminUsername.isEmpty() || adminPassword.isEmpty()) {
-            LOG.warn("No users configured. Set CEK_ADMIN_USERNAME and CEK_ADMIN_PASSWORD to enable admin login.");
+            LOG.debug("No users configured; admin login stays disabled until"
+                    + " CEK_ADMIN_USERNAME and CEK_ADMIN_PASSWORD are set.");
             return;
         }
         String password = adminPassword.get();

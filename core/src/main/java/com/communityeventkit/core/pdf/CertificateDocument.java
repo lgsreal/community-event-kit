@@ -192,15 +192,19 @@ public class CertificateDocument {
         float size = 8;
         String text = messages.get("certificate.eventLabel") + " " + config.eventUrl();
         float leftMargin = 50;
-        float urlY = 45;
+        float qrSize = 60;
+        float qrY = 45;
         content.setNonStrokingColor(GRAY);
-        PdfText.at(content, regular, size, leftMargin, urlY, text);
 
         PDImageXObject qr = PdfImages.embed(document, QrCodes.png(config.eventUrl(), 240), "qr");
-        if (qr != null) {
-            float qrSize = 60;
-            content.drawImage(qr, leftMargin, urlY + size + 8, qrSize, qrSize);
+        boolean drawn = qr != null;
+        if (drawn) {
+            content.drawImage(qr, leftMargin, qrY, qrSize, qrSize);
         }
+        // Beside the QR when there is one, otherwise on the same bottom line.
+        float textX = drawn ? leftMargin + qrSize + 10 : leftMargin;
+        float textY = drawn ? qrY + qrSize / 2 - size / 2 : qrY;
+        PdfText.at(content, regular, size, textX, textY, text);
     }
 
     private Optional<PDImageXObject> image(PDDocument document, String path, String name) {

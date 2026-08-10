@@ -9,7 +9,7 @@
 <body>
 <main class="card">
   <h1>{page.msg.get('generator.title')}</h1>
-  {#if page.message}<p class="notice">{page.message}</p>{/if}
+  {#if page.message}<p class="{#if page.message.error}error{#else}notice{/if}">{page.message.text}</p>{/if}
 
   <form method="post" action="/admin/generate" enctype="multipart/form-data">
     <label>{page.msg.get('generator.eventFile')} ({page.eventFile})

@@ -1,6 +1,7 @@
 package com.communityeventkit.generator.web;
 
 import com.communityeventkit.core.i18n.Messages;
+import com.communityeventkit.core.i18n.Notice;
 import com.communityeventkit.core.model.EventValidationException;
 import com.communityeventkit.core.security.User;
 import com.communityeventkit.core.storage.Storage;
@@ -76,10 +77,10 @@ public class AdminResource {
     public TemplateInstance generate(@BeanParam GenerateForm form) {
         try {
             GenerationResult result = generation.generate(request(form, defaultOutputDir));
-            return Templates.index(page(form, result.files(),
-                    Messages.of(form.locale).format("generator.done", result.outputDir().toAbsolutePath())));
+            return Templates.index(page(form, result.files(), Notice.ok(
+                    Messages.of(form.locale).format("generator.done", result.outputDir().toAbsolutePath()))));
         } catch (EventValidationException e) {
-            return Templates.index(page(form, List.of(), e.getMessage()));
+            return Templates.index(page(form, List.of(), Notice.error(e.getMessage())));
         }
     }
 
@@ -108,7 +109,7 @@ public class AdminResource {
         String stored = storage.saveUploadedFile(read(asset.uploadedFile()), asset.fileName());
         GenerateForm form = new GenerateForm();
         form.locale = locale;
-        return Templates.index(page(form, List.of(), stored));
+        return Templates.index(page(form, List.of(), Notice.ok(stored)));
     }
 
     private GenerationRequest request(GenerateForm form, java.nio.file.Path outputDir) {
@@ -130,7 +131,7 @@ public class AdminResource {
         }
     }
 
-    private GeneratorPage page(GenerateForm form, List<String> files, String message) {
+    private GeneratorPage page(GenerateForm form, List<String> files, Notice message) {
         Messages messages = Messages.of(form.locale);
         return new GeneratorPage(
                 messages,
@@ -181,7 +182,7 @@ public class AdminResource {
             String provider,
             List<String> generators,
             List<String> files,
-            String message,
+            Notice message,
             String eventFile) {
     }
 }

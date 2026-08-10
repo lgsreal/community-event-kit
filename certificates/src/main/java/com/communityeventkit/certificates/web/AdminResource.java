@@ -8,6 +8,7 @@ import com.communityeventkit.core.certificate.ConfigForm;
 import com.communityeventkit.core.certificate.ConfigFormInput;
 import com.communityeventkit.core.certificate.ContentType;
 import com.communityeventkit.core.i18n.Messages;
+import com.communityeventkit.core.i18n.Notice;
 import com.communityeventkit.core.security.User;
 import com.communityeventkit.core.storage.Storage;
 import io.quarkus.qute.CheckedTemplate;
@@ -88,10 +89,10 @@ public class AdminResource {
                     requireCsvCheck != null,
                     eventKeyword);
         } catch (ConfigFormInput.InvalidInput e) {
-            return Templates.index(page(locale, Messages.of(locale).get(e.messageKey())));
+            return Templates.index(page(locale, Notice.error(Messages.of(locale).get(e.messageKey()))));
         }
         storage.saveConfig(config);
-        return Templates.index(page(locale, Messages.of(locale).get("admin.saved")));
+        return Templates.index(page(locale, Notice.ok(Messages.of(locale).get("admin.saved"))));
     }
 
     @POST
@@ -102,9 +103,9 @@ public class AdminResource {
         Messages messages = Messages.of(locale);
         try {
             int imported = storage.saveAttendeesCsv(read(csv));
-            return Templates.index(page(locale, messages.format("admin.csvImported", imported)));
+            return Templates.index(page(locale, Notice.ok(messages.format("admin.csvImported", imported))));
         } catch (IllegalArgumentException e) {
-            return Templates.index(page(locale, messages.get("admin.csvInvalid")));
+            return Templates.index(page(locale, Notice.error(messages.get("admin.csvInvalid"))));
         }
     }
 
@@ -119,13 +120,13 @@ public class AdminResource {
     public TemplateInstance sendAll(@RestForm String locale) {
         Messages messages = Messages.of(locale);
         CertificateBatch.Result result = batch.sendAll(locale, mailer);
-        String message = result.isRefused()
-                ? messages.get(result.refusalKey())
-                : messages.format("admin.sendResult", result.sent(), result.total(), result.failed());
+        Notice message = result.isRefused()
+                ? Notice.error(messages.get(result.refusalKey()))
+                : Notice.ok(messages.format("admin.sendResult", result.sent(), result.total(), result.failed()));
         return Templates.index(page(locale, message));
     }
 
-    private AdminPage page(String locale, String message) {
+    private AdminPage page(String locale, Notice message) {
         Messages messages = Messages.of(locale);
         return new AdminPage(
                 messages,
@@ -164,6 +165,6 @@ public class AdminResource {
             List<Attendee> attendees,
             List<ContentType> contentTypes,
             boolean smtpConfigured,
-            String message) {
+            Notice message) {
     }
 }
