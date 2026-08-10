@@ -3,6 +3,7 @@ package com.communityeventkit.generator.output;
 import com.communityeventkit.core.ai.AiProvider;
 import com.communityeventkit.core.i18n.Messages;
 import com.communityeventkit.core.model.Event;
+import com.communityeventkit.core.text.Html;
 import com.communityeventkit.core.theme.Theme;
 import io.quarkus.qute.Location;
 import io.quarkus.qute.Template;
@@ -37,6 +38,7 @@ public class ConfirmationEmailGenerator implements OutputGenerator {
                 .data("event", event)
                 .data("theme", theme)
                 .data("msg", messages)
+                .data("safeTitle", Html.escape(event.title()))
                 .data("date", messages.date(event.date()))
                 .render();
         Outputs.write(outputDir, fileName(), html);
