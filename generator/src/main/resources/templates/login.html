@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="{msg.tag}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{msg.get('admin.title')}</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="card narrow">
+  <h1>{msg.get('admin.title')}</h1>
+  {#if error}<p class="error">{msg.get('admin.loginError')}</p>{/if}
+  <form method="post" action="/j_security_check">
+    <label>{msg.get('admin.username')}
+      <input type="text" name="j_username" autocomplete="username" required>
+    </label>
+    <label>{msg.get('admin.password')}
+      <input type="password" name="j_password" autocomplete="current-password" required>
+    </label>
+    <button type="submit">{msg.get('admin.login')}</button>
+  </form>
+</main>
+</body>
+</html>

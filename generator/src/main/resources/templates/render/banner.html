@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      width: {plan.target.width}px;
+      height: {plan.target.height}px;
+      background: {theme.colors.background};
+      font-family: {theme.typography.bodyFont};
+      position: relative;
+      overflow: hidden;
+    }
+    .c { position: absolute; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+    .accent-bar { position: absolute; top: 0; left: 0; right: 0; height: 8px; background: {theme.colors.secondary}; }
+    .card { border: 2px solid {theme.colors.secondary}; border-radius: {theme.decorations.cornerRadius}px; box-shadow: {theme.decorations.shadow}; }
+    .title { color: {theme.colors.primary}; font-family: {theme.typography.headingFont}; font-weight: 700; }
+    .sub { color: {theme.colors.secondary}; }
+    .muted { color: {theme.colors.muted}; }
+    .badge { background: {theme.colors.primary}; color: {theme.colors.background}; border-radius: {theme.decorations.cornerRadius}px; font-weight: 700; }
+  </style>
+</head>
+<body>
+<div class="accent-bar"></div>
+{#for component in plan.components}
+  {#let box=component.box}
+  <div class="c" style="left: {box.x}px; top: {box.y}px; width: {box.width}px; height: {box.height}px;">
+    {#switch component.kind}
+      {#case 'header'}
+        <div class="title" style="font-size: {box.scale(30)}px;">{component.title}</div>
+        <div class="sub" style="font-size: {box.scale(16)}px;">{component.subtitle}</div>
+      {#case 'date-badge'}
+        <div class="badge" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size: {box.scale(45)}px;">
+          {component.date}{#if component.time} - {component.time}{/if}
+        </div>
+      {#case 'speaker-card'}
+        <div class="card" style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;">
+          <div class="title" style="font-size: {box.scale(16)}px;">{#if component.presenter}{component.presenter.name}{/if}</div>
+          <div class="sub" style="font-size: {box.scale(12)}px;">{component.talkTitle}</div>
+          <div class="muted" style="font-size: {box.scale(10)}px;">{component.role ?: ''} {component.company ?: ''}</div>
+        </div>
+      {#case 'speaker-pair-card'}
+        <div class="card" style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;">
+          <div class="title" style="font-size: {box.scale(15)}px;">{#for p in component.presenters}{p.name}{#if p_hasNext} &amp; {/if}{/for}</div>
+          <div class="sub" style="font-size: {box.scale(12)}px;">{component.talkTitle}</div>
+        </div>
+      {#case 'panel-card'}
+        <div class="card" style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;">
+          <div class="title" style="font-size: {box.scale(14)}px;">{#for p in component.presenters}{p.name}{#if p_hasNext}, {/if}{/for}</div>
+          <div class="sub" style="font-size: {box.scale(12)}px;">{component.talkTitle}</div>
+        </div>
+      {#case 'footer'}
+        <div class="muted" style="font-size: {box.scale(32)}px;">{component.text}</div>
+      {#case 'org-logos'}
+        <div class="sub" style="font-size: {box.scale(20)}px; font-weight:700;">{component.organization}</div>
+      {#case 'qr-code'}
+        <img src="{qr.get(component.content)}" style="width:100%; height:100%;" alt="QR">
+      {#case 'sponsor-strip'}
+        <div class="muted" style="font-size: {box.scale(50)}px;">{#for logo in component.logos}{logo} {/for}</div>
+    {/switch}
+  </div>
+  {/let}
+{/for}
+</body>
+</html>

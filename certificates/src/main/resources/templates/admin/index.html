@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="{page.locale}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{page.msg.get('admin.config')}</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="card">
+  <h1>{page.msg.get('admin.config')}</h1>
+  {#if page.message}<p class="{#if page.message.error}error{#else}notice{/if}">{page.message.text}</p>{/if}
+
+  <form method="post" action="/admin/config" enctype="multipart/form-data">
+    <input type="hidden" name="locale" value="{page.locale}">
+    <label>{page.msg.get('portal.eventName')}
+      <input type="text" name="title" value="{page.form.title}" required>
+    </label>
+    <label>{page.msg.get('portal.eventDate')}
+      <input type="date" name="date" value="{page.form.date}" required>
+    </label>
+    <label>{page.msg.get('portal.eventDuration')}
+      <input type="number" step="0.5" name="durationHours" value="{page.form.durationHours}">
+    </label>
+    <label>{page.msg.get('admin.eventUrl')}
+      <input type="text" name="eventUrl" value="{page.form.eventUrl}">
+    </label>
+    <label>{page.msg.get('certificate.signerName')}
+      <input type="text" name="signerName" value="{page.form.signerName}">
+    </label>
+    <label>{page.msg.get('certificate.signerRole')}
+      <input type="text" name="signerRole" value="{page.form.signerRole}">
+    </label>
+
+    <fieldset>
+      <legend>{page.msg.get('certificate.contentsLabel')}</legend>
+      {#for slot in page.form.contentSlots}
+      <div class="row">
+        <select name="contentType">
+          {#for type in page.contentTypes}
+          <option value="{type}"{#if type == slot.type} selected{/if}>{page.msg.get(type.messageKey)}</option>
+          {/for}
+        </select>
+        <input type="text" name="contentTitle" value="{slot.title}">
+      </div>
+      {/for}
+    </fieldset>
+
+    <label class="inline">
+      <input type="checkbox" name="requireCsvCheck"{#if page.form.requireCsvCheck} checked{/if}>
+      {page.msg.get('portal.requireCsvCheck')}
+    </label>
+    <label>{page.msg.get('portal.eventKeyword')}
+      <input type="text" name="eventKeyword" value="{page.form.eventKeyword}">
+    </label>
+
+    <label>{page.msg.get('admin.communityLogo')} <input type="file" name="communityLogo" accept="image/*"></label>
+    <label>{page.msg.get('admin.sponsorLogo')} <input type="file" name="sponsorLogo" accept="image/*"></label>
+    <label>{page.msg.get('admin.signature')} <input type="file" name="signature" accept="image/*"></label>
+
+    <button type="submit">{page.msg.get('admin.save')}</button>
+  </form>
+
+  <h2>{page.msg.get('admin.attendees')}</h2>
+  <form method="post" action="/admin/attendees" enctype="multipart/form-data">
+    <input type="hidden" name="locale" value="{page.locale}">
+    <label>{page.msg.get('admin.uploadCsv')}
+      <input type="file" name="csv" accept=".csv" required>
+    </label>
+    <p class="hint">{page.msg.get('admin.csvHelp')}</p>
+    <button type="submit">{page.msg.get('admin.save')}</button>
+  </form>
+
+  {#if page.attendees.size > 0}
+  <table>
+    <tr><th>{page.msg.get('portal.nameLabel')}</th><th>{page.msg.get('portal.email')}</th></tr>
+    {#for attendee in page.attendees}
+    <tr><td>{attendee.name}</td><td>{attendee.email}</td></tr>
+    {/for}
+  </table>
+  {#else}
+  <p class="hint">{page.msg.get('admin.noAttendees')}</p>
+  {/if}
+
+  <h2>{page.msg.get('admin.generate')}</h2>
+  {#if !page.smtpConfigured}<p class="error">{page.msg.get('admin.smtpNotConfigured')}</p>{/if}
+  <form method="post" action="/admin/send">
+    <label>{page.msg.get('generator.locale')}
+      <select name="locale">
+        <option value="pt-BR"{#if page.locale == 'pt-BR'} selected{/if}>pt-BR</option>
+        <option value="en"{#if page.locale == 'en'} selected{/if}>en</option>
+      </select>
+    </label>
+    <p class="hint">{page.msg.get('admin.localeHint')}</p>
+    <button type="submit">{page.msg.get('admin.sendAll')}</button>
+  </form>
+
+  <form method="post" action="/logout"><button type="submit" class="link">{page.msg.get('admin.logout')}</button></form>
+</main>
+</body>
+</html>

@@ -2,9 +2,11 @@
 target/
 *.class
 
-# Generated assets and runtime state
-output/
-data/
+# Generated assets and runtime state (repo root and per-module)
+/output/
+/data/
+*/output/
+*/data/
 
 # Secrets and local configuration
 .env

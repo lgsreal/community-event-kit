@@ -1,0 +1,21 @@
+name: minimal
+colors:
+  primary: "#1a264d"
+  secondary: "#bf9933"
+  accent: "#1a264d"
+  background: "#ffffff"
+  text: "#1a264d"
+  muted: "#666666"
+typography:
+  headingFont: "Inter, Helvetica, sans-serif"
+  bodyFont: "Inter, Helvetica, sans-serif"
+  baseSize: 16
+  headingSize: 48
+spacing:
+  unit: 8
+  padding: 48
+  gap: 24
+decorations:
+  cornerRadius: 16
+  shadow: "0 10px 30px rgba(26, 38, 77, 0.12)"
+  backgroundImage: null
