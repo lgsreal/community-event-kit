@@ -1,9 +1,13 @@
 package com.communityeventkit.certificates.web;
 
 import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.Instant;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
@@ -15,6 +19,8 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 public class DownloadRateLimiter {
 
     private final ConcurrentHashMap<String, Bucket> buckets = new ConcurrentHashMap<>();
+
+    private ScheduledExecutorService cleanupExecutor;
 
     @ConfigProperty(name = "cek.portal.rate-limit.requests-per-minute", defaultValue = "30")
     int requestsPerMinute;
@@ -29,6 +35,24 @@ public class DownloadRateLimiter {
     void init() {
         this.maxRequests = Math.max(requestsPerMinute, 1);
         this.windowMillis = Math.max(windowMinutes, 1) * 60_000L;
+        this.cleanupExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "rate-limit-cleanup");
+            t.setDaemon(true);
+            return t;
+        });
+        cleanupExecutor.scheduleAtFixedRate(this::cleanupExpired, windowMillis, windowMillis, TimeUnit.MILLISECONDS);
+    }
+
+    @PreDestroy
+    void destroy() {
+        if (cleanupExecutor != null) {
+            cleanupExecutor.shutdownNow();
+        }
+    }
+
+    private void cleanupExpired() {
+        Instant now = Instant.now();
+        buckets.entrySet().removeIf(e -> now.isAfter(e.getValue().expiry));
     }
 
     /** Returns true when the key is still within its request budget. */

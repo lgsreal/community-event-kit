@@ -40,6 +40,7 @@ public class ThemeLoader {
                         .map(file -> file.getFileName().toString())
                         .filter(name -> name.endsWith(".yml"))
                         .map(name -> name.substring(0, name.length() - ".yml".length()))
+                        .filter(ThemeLoader::isSafeThemeName)
                         .sorted()
                         .toList();
                 if (!names.isEmpty()) {
@@ -77,14 +78,14 @@ public class ThemeLoader {
         }
     }
 
-    /** Rejects names that could escape the themes directory or target special files. */
+    /** Rejects names that could escape the themes directory or target hidden files. */
     private static boolean isSafeThemeName(String themeName) {
         if (themeName.isBlank() || themeName.length() > 64) {
             return false;
         }
-        if (themeName.startsWith(".") || themeName.contains("..")) {
+        if (themeName.startsWith(".") || themeName.indexOf('/') >= 0 || themeName.indexOf('\\') >= 0) {
             return false;
         }
-        return themeName.chars().allMatch(c -> Character.isLetterOrDigit(c) || c == '-' || c == '_' || c == ' ');
+        return true;
     }
 }
