@@ -5,7 +5,7 @@
   <div style="max-width: 600px; margin: 0 auto; padding: 24px;">
     <h1 style="color: #bf9933;">{msg.get('email.heading')}</h1>
     <p>{msg.format('email.greeting', attendee.name)}</p>
-    <p>{msg.format('email.body', config.title).raw}</p>
+    <p>{msg.format('email.body', safeTitle).raw}</p>
     <p>{msg.get('email.thanks')}</p>
   </div>
 </body>

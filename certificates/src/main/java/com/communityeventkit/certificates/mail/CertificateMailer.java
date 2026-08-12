@@ -4,6 +4,7 @@ import com.communityeventkit.core.certificate.Attendee;
 import com.communityeventkit.core.certificate.CertificateDelivery;
 import com.communityeventkit.core.certificate.CertificateConfig;
 import com.communityeventkit.core.i18n.Messages;
+import com.communityeventkit.core.text.Html;
 import io.quarkus.mailer.Mail;
 import io.quarkus.mailer.Mailer;
 import io.quarkus.qute.Location;
@@ -49,6 +50,7 @@ public class CertificateMailer implements CertificateDelivery {
                 .data("msg", messages)
                 .data("attendee", attendee)
                 .data("config", config)
+                .data("safeTitle", Html.escape(config.title()))
                 .render();
         String fileName = messages.get("portal.fileName") + ".pdf";
         try {
